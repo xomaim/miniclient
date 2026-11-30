@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const auth = require('./auth');
 const { autoUpdater } = require('electron-updater');
+const discord = require('./discord');
 const { Launcher, releases, miniTags } = require('./launcher');
 const remote = require('./remote');
 const crypto = require('crypto');
@@ -217,7 +218,7 @@ function tailGame(file, proc) {
 }
 
 // ---------- game launch ----------
-const GAME_DEFAULTS = { version: '1.21.7', ram: 4, fpsBoost: true, builtinOn: true, capeOn: true, fullscreen: false, keepOpen: false, showLog: true, xmas: true };
+const GAME_DEFAULTS = { version: '1.21.7', ram: 4, fpsBoost: true, builtinOn: true, capeOn: true, fullscreen: false, keepOpen: false, showLog: true, xmas: true, discord: true };
 let launcher = null, progKey = '', progPct = 0;
 function gameOpts() { return Object.assign({}, GAME_DEFAULTS, readCfg().game || {}); }
 const sendGame = (s) => { if (win && !win.isDestroyed()) win.webContents.send('game', s); };
@@ -247,7 +248,7 @@ ipcMain.handle('open-folder', (e, which) => {
 ipcMain.handle('game-opts-set', (e, o) => {
   const c = readCfg(), g = Object.assign(gameOpts(), o || {});
   g.ram = Math.min(16, Math.max(1, parseInt(g.ram, 10) || 4));
-  c.game = g; writeCfg(c); return g;
+  c.game = g; writeCfg(c); setTimeout(discordUpdate, 0); return g;
 });
 ipcMain.handle('launch', async (e, server) => {
   try {
@@ -267,14 +268,27 @@ ipcMain.handle('launch', async (e, server) => {
     logLine('Mini Client ' + app.getVersion() + '  \u00b7  starting Minecraft ' + opts.version + ' as ' + account.name, 'info');
     const r = await L.launch(account, Object.assign(gameOpts(), { server: typeof server === 'string' ? server : '' }));
     sendGame({ state: 'running', id: r.id });
+    playSince = Date.now(); playServer = typeof server === 'string' ? server : ''; discordUpdate();
     if (r.modsNote) logLine('Mods could not be set up: ' + r.modsNote, 'err');
     else if (r.mods) logLine(r.mods + ' Mini Client mods ready.', 'ok');
     logLine('Java started. Booting Minecraft...', 'ok'); setLogState('running'); presence('playing');
     if (L.proc) tailGame(path.join(app.getPath('userData'), 'game.log'), L.proc);
-    const watch = setInterval(() => { if (!L.running()) { clearInterval(watch); sendGame({ state: 'idle' }); showLauncher(); } }, 2000);
+    const watch = setInterval(() => { if (!L.running()) { clearInterval(watch); sendGame({ state: 'idle' }); showLauncher(); playSince = 0; discordUpdate(); } }, 2000);
     return r;
   } catch (err) { sendGame({ state: 'idle' }); logLine(err.message, 'err'); setLogState('failed'); showLauncher(); return { ok: false, error: err.message }; }
 });
+
+// ---------- Discord Rich Presence ----------
+let playSince = 0, playServer = '';
+function discordUpdate() {
+  const o = gameOpts();
+  discord.setEnabled(o.discord !== false);
+  const playing = !!(launcher && launcher.running());
+  let phone = false;
+  try { phone = typeof remote !== 'undefined' && !!(remote.info().viewer); } catch (e) {}
+  discord.set({ playing, version: o.version, server: playing ? playServer : '', since: playSince, xmas: xmasNow(), phone });
+}
+setInterval(discordUpdate, 30000);
 
 // ---------- Christmas icon ----------
 function xmasNow() { const d = new Date(); return (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) && (readCfg().game || {}).xmas !== false; }
@@ -317,5 +331,5 @@ ipcMain.handle('channel-set', (e, ch) => {
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => showLauncher());
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
-app.whenReady().then(() => { createWindow(); setupUpdater(); if (readCfg().phonePlay) remote.start(rpOpts); });
+app.whenReady().then(() => { createWindow(); setupUpdater(); setTimeout(discordUpdate, 1500); if (readCfg().phonePlay) remote.start(rpOpts); });
 app.on('window-all-closed', () => app.quit());
