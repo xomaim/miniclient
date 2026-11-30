@@ -111,7 +111,7 @@ body:not(.menu) .menuonly { display: none !important; }
 
 /* Christmas */
 .hatwrap { position: relative; display: inline-block; } .hat { position: absolute; display: none; width: 20px; left: 14px; top: -8px; transform: rotate(14deg); }
-body.xmas .hat { display: block; }
+body.xmas .hat { display: none; }
 #hero .snowpile { position: absolute; left: 0; bottom: -1px; width: 100%; height: 30px; display: none; z-index: 1; } body.xmas #hero .snowpile { display: block; }
 body.xmas .big { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #d42a2a, 0 10px 30px rgba(0,0,0,.5); }
 body.xmas .vchip i.on { background: #d42a2a; box-shadow: 0 0 8px #d42a2a; }
@@ -233,7 +233,11 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const TITLES = { home: 'Home', friends: 'Friends', servers: 'Servers', versions: 'Versions', more: 'More' };
 const XMAS_DATE = (() => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); })();
 let XMAS_ON = false;
-function applyXmas() { XMAS_ON = XMAS_DATE && gopts.xmas !== false; document.body.classList.toggle('xmas', XMAS_ON); }
+function applyXmas() {
+  XMAS_ON = XMAS_DATE && gopts.xmas !== false; document.body.classList.toggle('xmas', XMAS_ON);
+  document.querySelectorAll('.brand img, .pill img').forEach((i) => { i.src = XMAS_ON ? 'logo_xmas.png' : 'logo.png'; });
+  document.querySelectorAll('link[rel=apple-touch-icon], link[rel=icon]').forEach((l) => { l.href = XMAS_ON ? 'icon_xmas.png' : 'icon.png'; });
+}
 let page = 'home', gopts = {}, acct = null, lastHello = null;
 function go(p) {
   page = p;

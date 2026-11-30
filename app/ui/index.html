@@ -228,7 +228,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; h
 body.xmas #snow { display:block; }
 .hatwrap { position:relative; display:inline-block; }
 .hat { position:absolute; display:none; pointer-events:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
-body.xmas .hat { display:block; }
+body.xmas .hat { display:none; }
 #rail .hat { width:26px; left:22px; top:-9px; transform:rotate(14deg); }
 #hero .snowpile { position:absolute; left:0; bottom:-1px; width:100%; height:34px; display:none; z-index:2; }
 body.xmas #hero .snowpile { display:block; }
@@ -522,7 +522,9 @@ mc.onRemoteLaunch(()=>{ if(!gameBusy) launch(); });
 // ---- Christmas: 1 December to 6 January, unless switched off in Settings ----
 const XMAS_DATE=(()=>{const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);})();
 let XMAS_ON=false;
-function applyXmas(){XMAS_ON=XMAS_DATE&&gopts.xmas!==false;document.body.classList.toggle('xmas',XMAS_ON);}
+function applyXmas(){const was=XMAS_ON;XMAS_ON=XMAS_DATE&&gopts.xmas!==false;document.body.classList.toggle('xmas',XMAS_ON);
+  document.querySelectorAll('#logo,#wlogo,.tcard img').forEach(i=>{if(!i.dataset.plain)i.dataset.plain=i.src;i.src=XMAS_ON?'logo_xmas.png':i.dataset.plain;});
+  if(was!==XMAS_ON&&mc.seasonChanged)mc.seasonChanged();}
 (function(){const c=$('snow'),x=c.getContext('2d');let W,H;const F=[];
   function rs(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;}rs();addEventListener('resize',rs);
   for(let i=0;i<90;i++)F.push({x:Math.random(),y:Math.random(),r:(0.8+Math.random()*2.2)*devicePixelRatio,v:0.0006+Math.random()*0.0014,w:Math.random()*6,o:0.35+Math.random()*0.55});

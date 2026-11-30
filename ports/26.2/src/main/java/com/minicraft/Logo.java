@@ -20,7 +20,7 @@ public final class Logo {
 	private static net.minecraft.resources.Identifier tex() {
 		if (tried) return tex;
 		tried = true;
-		try (java.io.InputStream in = Logo.class.getResourceAsStream("/assets/miniclient/logo.png")) {
+		try (java.io.InputStream in = Logo.class.getResourceAsStream(Season.XMAS ? "/assets/miniclient/logo_xmas.png" : "/assets/miniclient/logo.png")) {
 			com.mojang.blaze3d.platform.NativeImage img = com.mojang.blaze3d.platform.NativeImage.read(in);
 			net.minecraft.client.renderer.texture.DynamicTexture dt = new net.minecraft.client.renderer.texture.DynamicTexture(() -> "miniclient_logo", img);
 			try { dt.getClass().getMethod("setFilter", boolean.class, boolean.class).invoke(dt, true, false); } catch (Throwable ignored) {}
