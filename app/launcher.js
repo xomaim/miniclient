@@ -366,7 +366,7 @@ class Launcher {
       if (legacy) jvm.push('-Djava.library.path=' + vars.natives_directory, '-cp', vars.classpath);
       else collectArgs(ver.arguments.jvm, vars, jvm);
       if (!jvm.includes('-cp') && !jvm.includes('-classpath')) jvm.push('-cp', vars.classpath);
-      const args = ['-Xmx' + ram + 'G', '-Xms512M', ...jvm, ...(o.fpsBoost ? FPS_FLAGS : []), ver.mainClass];
+      const args = ['-Xmx' + ram + 'G', '-Xms512M', ...jvm, ...(o.fpsBoost ? FPS_FLAGS : []), ...(o.xmas === false ? ['-Dminiclient.xmas=false'] : []), ver.mainClass];
       if (legacy) {
         Object.assign(vars, { auth_session: account.token, user_properties: '{}', game_assets: vars.assets_root });
         for (const a of ver.minecraftArguments.split(' ')) if (a) args.push(subst(a, vars));

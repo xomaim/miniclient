@@ -90,8 +90,8 @@ public class MiniTitleScreen extends Screen {
 		g.fillGradient(0, 0, this.width, this.height, 0xFF000000, 0xFF101012);
 		long t = System.currentTimeMillis();
 		for (int i = 0; i < PETALS; i++) {
-			float yy = (py[i] + (t % 10000000L) / 1000f * ps[i] * 0.25f) % 1f;
-			float xx = (px[i] + (t % 10000000L) / 1000f * ps[i] * 0.18f + (float) Math.sin(t / 1600.0 + i) * 0.006f) % 1f;
+			float yy = Season.XMAS ? (py[i] + (t % 100000000L) / 1000f * (0.04f + ps[i] * 2.5f)) % 1f : (py[i] + (t % 10000000L) / 1000f * ps[i] * 0.25f) % 1f;
+			float xx = Season.XMAS ? (px[i] + 1f + (float) Math.sin(t / 1300.0 + i * 2.1) * 0.012f) % 1f : (px[i] + (t % 10000000L) / 1000f * ps[i] * 0.18f + (float) Math.sin(t / 1600.0 + i) * 0.006f) % 1f;
 			int x = (int) (xx * this.width), yv = (int) (yy * this.height);
 			float tw = 0.75f + 0.25f * (float) Math.sin(t / 900.0 + i * 1.7);      // gentle twinkle
 			int a = (int) (((i % 3 == 0) ? 230 : 120) * tw);
@@ -127,11 +127,24 @@ public class MiniTitleScreen extends Screen {
 
 		int cx = X(253);
 		Logo.draw(g, cx, Y(174), S(54), 0xFFFFFFFF);
+		if (Season.XMAS) {          // Santa hat, leaning right, resting on the logo
+			int bw = S(30), hh = S(28), bx = cx + S(9), by = Y(174) - S(17);
+			for (int r = 0; r < hh; r++) {
+				float k = r / (float) hh;
+				int half = Math.max(1, Math.round(bw / 2f * (1f - k)));
+				int lean = Math.round(k * k * S(16));
+				g.fill(bx - half + lean, by - r - 1, bx + half + lean, by - r, 0xFFD42A2A);
+			}
+			g.fill(bx - bw / 2 - S(3), by - S(2), bx + bw / 2 + S(3), by + S(5), 0xFFFFFFFF);
+			Glow.draw(g, bx + S(16), by - hh, S(16), 255);
+			g.fill(bx + S(16) - S(3), by - hh - S(3), bx + S(16) + S(3), by - hh + S(3), 0xFFFFFFFF);
+		}
 
 		// clock + date, top left
 		java.time.LocalDateTime now = java.time.LocalDateTime.now();
 		String time = now.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
 		String date = now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", java.util.Locale.ENGLISH));
+		if (Season.XMAS) date = date + "  \u00b7  Merry Christmas!";
 		float ts = S(30) / 7f;
 		g.pose().pushMatrix();
 		g.pose().translate(X(34), Y(30));
