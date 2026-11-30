@@ -48,7 +48,7 @@ public class MiniClient implements ClientModInitializer {
 	private static void setIcon(Minecraft mc) {
 		if (iconSet) return;
 		iconSet = true;
-		try (java.io.InputStream in = MiniClient.class.getResourceAsStream("/assets/miniclient/icon.png");
+		try (java.io.InputStream in = MiniClient.class.getResourceAsStream(Season.XMAS ? "/assets/miniclient/logo_xmas.png" : "/assets/miniclient/icon.png");
 		     org.lwjgl.system.MemoryStack st = org.lwjgl.system.MemoryStack.stackPush()) {
 			byte[] bytes = in.readAllBytes();
 			java.nio.ByteBuffer file = org.lwjgl.system.MemoryUtil.memAlloc(bytes.length).put(bytes).flip();

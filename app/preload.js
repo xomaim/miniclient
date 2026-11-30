@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('mc', {
   onUpd: (cb) => ipcRenderer.on('upd', (e, s) => cb(s)),
   channel: () => ipcRenderer.invoke('channel-get'),
   setChannel: (c) => ipcRenderer.invoke('channel-set', c),
+  seasonChanged: () => ipcRenderer.send('season-changed'),
   launch: (server) => ipcRenderer.invoke('launch', server),
   openFolder: (w) => ipcRenderer.invoke('open-folder', w),
   userMods: () => ipcRenderer.invoke('user-mods'),

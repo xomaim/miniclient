@@ -240,6 +240,12 @@ ipcMain.handle('launch', async (e, server) => {
   } catch (err) { sendGame({ state: 'idle' }); logLine(err.message, 'err'); setLogState('failed'); showLauncher(); return { ok: false, error: err.message }; }
 });
 
+// ---------- Christmas icon ----------
+function xmasNow() { const d = new Date(); return (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) && (readCfg().game || {}).xmas !== false; }
+function seasonIcon(w) { try { if (w && !w.isDestroyed()) w.setIcon(path.join(__dirname, xmasNow() ? 'ui/logo_xmas.png' : 'icon.ico')); } catch (e) {} }
+app.on('browser-window-created', (e, w) => seasonIcon(w));
+ipcMain.on('season-changed', () => BrowserWindow.getAllWindows().forEach(seasonIcon));
+
 // ---------- updater (stable and beta channels, both published on GitHub) ----------
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
 function readCfg() { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')); } catch (e) { return {}; } }

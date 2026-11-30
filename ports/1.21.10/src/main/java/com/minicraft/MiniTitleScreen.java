@@ -127,18 +127,6 @@ public class MiniTitleScreen extends Screen {
 
 		int cx = X(253);
 		Logo.draw(g, cx, Y(174), S(54), 0xFFFFFFFF);
-		if (Season.XMAS) {          // Santa hat, leaning right, resting on the logo
-			int bw = S(30), hh = S(28), bx = cx + S(9), by = Y(174) - S(17);
-			for (int r = 0; r < hh; r++) {
-				float k = r / (float) hh;
-				int half = Math.max(1, Math.round(bw / 2f * (1f - k)));
-				int lean = Math.round(k * k * S(16));
-				g.fill(bx - half + lean, by - r - 1, bx + half + lean, by - r, 0xFFD42A2A);
-			}
-			g.fill(bx - bw / 2 - S(3), by - S(2), bx + bw / 2 + S(3), by + S(5), 0xFFFFFFFF);
-			Glow.draw(g, bx + S(16), by - hh, S(16), 255);
-			g.fill(bx + S(16) - S(3), by - hh - S(3), bx + S(16) + S(3), by - hh + S(3), 0xFFFFFFFF);
-		}
 
 		// clock + date, top left
 		java.time.LocalDateTime now = java.time.LocalDateTime.now();
