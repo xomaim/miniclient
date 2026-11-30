@@ -36,6 +36,10 @@ public class GlassButton extends AbstractWidget {
 		roundRect(g, x, y, w, h, r, line);
 		roundRect(g, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), 0xFF0E0E10);
 		roundRect(g, x + 1, y + 1, w - 2, h - 2, Math.max(1, r - 1), fill);
+		if (Season.XMAS) {          // snow resting on top of the button
+			g.fill(x + r, y - 1, x + w - r, y + 1, 0xFFF4F6F8);
+			for (int i = x + r + 2; i < x + w - r - 6; i += 11) g.fill(i, y - 2 - ((i / 11) % 2), i + 6, y, 0xFFF4F6F8);
+		}
 		String text = this.getMessage().getString();
 		float s = textScale;
 		g.pose().pushMatrix();

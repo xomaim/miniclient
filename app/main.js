@@ -217,7 +217,7 @@ function tailGame(file, proc) {
 }
 
 // ---------- game launch ----------
-const GAME_DEFAULTS = { version: '1.21.7', ram: 4, fpsBoost: true, builtinOn: true, capeOn: true, fullscreen: false, keepOpen: false, showLog: true };
+const GAME_DEFAULTS = { version: '1.21.7', ram: 4, fpsBoost: true, builtinOn: true, capeOn: true, fullscreen: false, keepOpen: false, showLog: true, xmas: true };
 let launcher = null, progKey = '', progPct = 0;
 function gameOpts() { return Object.assign({}, GAME_DEFAULTS, readCfg().game || {}); }
 const sendGame = (s) => { if (win && !win.isDestroyed()) win.webContents.send('game', s); };

@@ -108,19 +108,28 @@ body:not(.menu) .menuonly { display: none !important; }
 #toast { position: absolute; left: 50%; top: 46%; transform: translateX(-50%); background: rgba(0,0,0,.78); border: 1px solid var(--line); padding: 12px 16px; border-radius: 12px; font-size: 13px; display: none; text-align: center; }
 #rot { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; z-index: 5; color: var(--mute); font-size: 13px; }
 @media (orientation: portrait) { body.playing #rot { display: flex; } }
+
+/* Christmas */
+.hatwrap { position: relative; display: inline-block; } .hat { position: absolute; display: none; width: 20px; left: 14px; top: -8px; transform: rotate(14deg); }
+body.xmas .hat { display: block; }
+#hero .snowpile { position: absolute; left: 0; bottom: -1px; width: 100%; height: 30px; display: none; z-index: 1; } body.xmas #hero .snowpile { display: block; }
+body.xmas .big { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #d42a2a, 0 10px 30px rgba(0,0,0,.5); }
+body.xmas .vchip i.on { background: #d42a2a; box-shadow: 0 0 8px #d42a2a; }
+body:not(.xmas) .n.xm { display: none; }
+.n .art.ax { background: radial-gradient(circle at 70% 30%, #fff 0 3px, transparent 4px), radial-gradient(circle at 30% 60%, #fff 0 2px, transparent 3px), linear-gradient(160deg, #5a1414, #140404); }
 </style>
 </head>
 <body>
 <div id="home">
   <header id="top">
-    <div class="brand"><img src="logo.png" alt=""><b id="ptitle">Home</b></div>
+    <div class="brand"><span class="hatwrap"><img src="logo.png" alt=""><svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M8 44 C14 22 30 6 52 10 C46 16 44 24 46 34 Z" fill="#d42a2a"/><rect x="4" y="40" width="48" height="12" rx="6" fill="#fff"/><circle cx="54" cy="10" r="7" fill="#fff"/></svg></span><b id="ptitle">Home</b></div>
     <div id="acc"><img id="face" alt="" onerror="this.style.visibility='hidden'"><span id="who">Not signed in</span></div>
   </header>
   <main id="pages">
     <!-- HOME -->
     <section class="pg on" id="pg-home">
       <div id="hero">
-        <canvas id="fx"></canvas>
+        <canvas id="fx"></canvas><svg class="snowpile" viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M0 30 V16 C30 6 50 20 80 12 S130 2 160 12 S220 22 250 10 S310 2 340 12 S385 18 400 8 V30 Z" fill="#f4f6f8"/></svg>
         <div class="hin">
           <div class="vchip"><i id="gdot"></i><span id="vtxt">Minecraft</span></div>
           <button class="big" id="go" disabled>PLAY ON PHONE</button>
@@ -132,6 +141,7 @@ body:not(.menu) .menuonly { display: none !important; }
       <div id="qual"><div data-q="low">Smooth</div><div data-q="auto" class="on">Balanced</div><div data-q="high">Sharp</div></div>
       <div class="lbl">Latest news</div>
       <div class="news">
+        <div class="n xm"><div class="art ax"></div><div><span class="tag">Christmas</span><b>Merry Christmas!</b><span>Snow and Santa hats until 6 January.</span></div></div>
         <div class="n"><div class="art"></div><div><span class="tag">New</span><b>Mini Client on your phone</b><span>Play your PC's Minecraft from Safari, free.</span></div></div>
         <div class="n"><div class="art a2"></div><div><span class="tag">Update</span><b>Minecraft 26.2</b><span>Full Mini Client menus on the newest versions.</span></div></div>
         <div class="n"><div class="art a3"></div><div><span class="tag">Friends</span><b>Friend requests</b><span>Add people and see who's online.</span></div></div>
@@ -164,6 +174,7 @@ body:not(.menu) .menuonly { display: none !important; }
         <div class="row"><div>Mini Client mods<span>Menus, HUD and Sodium.</span></div><div class="tog" data-k="builtinOn"></div></div>
         <div class="row"><div>Built-in cape</div><div class="tog" data-k="capeOn"></div></div>
         <div class="row"><div>Fullscreen on PC</div><div class="tog" data-k="fullscreen"></div></div>
+        <div class="row"><div>Christmas theme<span>Snow and Santa hats until 6 January.</span></div><div class="tog" data-k="xmas"></div></div>
       </div>
       <div class="lbl">Mods</div>
       <div class="grp" id="mlist"></div>
@@ -220,6 +231,9 @@ const QN = { low: 'Smooth', auto: 'Balanced', high: 'Sharp' };
 const call = (fn, ...args) => api('call', { fn, args }).then((r) => { if (!r.ok) throw new Error(r.error || 'Failed'); return r.result; });
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TITLES = { home: 'Home', friends: 'Friends', servers: 'Servers', versions: 'Versions', more: 'More' };
+const XMAS_DATE = (() => { const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); })();
+let XMAS_ON = false;
+function applyXmas() { XMAS_ON = XMAS_DATE && gopts.xmas !== false; document.body.classList.toggle('xmas', XMAS_ON); }
 let page = 'home', gopts = {}, acct = null, lastHello = null;
 function go(p) {
   page = p;
@@ -273,7 +287,7 @@ setInterval(() => { if (!pc) hello(); }, 3000);
 (function () { const c = $('fx'), x = c.getContext('2d'); let W, H; const P = [];
   function rs() { W = c.width = c.offsetWidth * devicePixelRatio; H = c.height = c.offsetHeight * devicePixelRatio; } rs(); addEventListener('resize', rs);
   for (let i = 0; i < 34; i++) P.push({ x: Math.random(), y: Math.random(), s: .00005 + Math.random() * .00012, r: (Math.random() < .25 ? 2.4 : 1.2) * devicePixelRatio, a: Math.random() < .3 ? .8 : .3 });
-  (function f() { if (!pc) { x.clearRect(0, 0, W, H); for (const p of P) { p.y += p.s * 16; p.x += p.s * 10; if (p.y > 1) p.y = 0; if (p.x > 1) p.x = 0;
+  (function f() { if (!pc) { x.clearRect(0, 0, W, H); for (const p of P) { if (XMAS_ON) { p.y += p.s * 40; p.x += Math.sin(Date.now() / 1300 + p.r * 9) * 0.0006; } else { p.y += p.s * 16; p.x += p.s * 10; } if (p.y > 1) p.y = 0; if (p.x > 1) p.x = 0;
     const g = x.createRadialGradient(p.x * W, p.y * H, 0, p.x * W, p.y * H, p.r * 4); g.addColorStop(0, 'rgba(255,255,255,' + p.a + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.beginPath(); x.arc(p.x * W, p.y * H, p.r * 4, 0, 7); x.fill(); } } requestAnimationFrame(f); })(); })();
 
@@ -333,6 +347,7 @@ $('vfind').oninput = drawVersions;
 
 // ---------- settings + mods ----------
 function drawOpts() {
+  applyXmas();
   document.querySelectorAll('.tog[data-k]').forEach((t) => t.classList.toggle('on', !!gopts[t.dataset.k]));
   $('ram').value = gopts.ram || 4; $('ramv').textContent = (gopts.ram || 4) + ' GB';
   $('sens').value = sens; $('sensv').textContent = sens.toFixed(1);
